@@ -1,0 +1,79 @@
+name: Deploy update metadata to GitHub Pages
+
+on:
+  workflow_run:
+    workflows:
+      - Release xMermaid VSIX
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      }}
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.version_guard.outputs.should_deploy }}
+
+    steps:
+      - name: Download update metadata
+        uses: actions/download-artifact@v5
+        with:
+          name: update-pages
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: pages
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Validate update metadata
+        run: test -s pages/update/stable.json
+
+      - name: Check latest release
+        id: version_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CANDIDATE_TAG="v$(jq -r '.latestVersion' pages/update/stable.json)"
+          LATEST_TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          if [[ "$CANDIDATE_TAG" == "$LATEST_TAG" ]]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $CANDIDATE_TAG; latest release is $LATEST_TAG."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload GitHub Pages artifact
+        if: steps.version_guard.outputs.should_deploy == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+
+  deploy:
+    needs: prepare
+    if: needs.prepare.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

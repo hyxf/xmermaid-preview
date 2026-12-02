@@ -1,0 +1,387 @@
+{
+  "name": "mermaid-preview",
+  "displayName": "xMermaid",
+  "version": "0.0.5",
+  "description": "A lightweight VS Code Mermaid diagram preview for .mmd files.",
+  "categories": [
+    "Visualization"
+  ],
+  "keywords": [
+    "mermaid",
+    "diagram",
+    "preview",
+    "mmd"
+  ],
+  "bugs": {
+    "url": "https://github.com/hyxf/mermaid-preview/issues"
+  },
+  "repository": "https://github.com/hyxf/mermaid-preview",
+  "license": "MIT",
+  "contributors": [
+    "hyxf"
+  ],
+  "publisher": "hyxf",
+  "packageManager": "pnpm@12.21.0",
+  "main": "./out/native/extension.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/run-mermaid-preview.js",
+    "build:icon": "magick -background none media/mermaid-preview.svg -resize 128x128 media/mermaid-preview.png",
+    "package:extension": "mkdir -p dist && pnpm dlx @vscode/vsce package --no-dependencies --out dist/mermaid-preview-$npm_package_version.vsix",
+    "check:all": "pnpm check:eslint && pnpm check:prettier && pnpm check:tsc",
+    "check:eslint": "eslint \"**/*\"",
+    "check:prettier": "prettier --check \"src/**/*.{ts,js}\" \"scripts/**/*.js\" \"media/webview/**/*.{js,css,html}\" package.json tsconfig.json \".github/workflows/*.yml\"",
+    "fix:all": "pnpm fix:eslint && pnpm fix:prettier",
+    "fix:eslint": "eslint --fix \"**/*\"",
+    "format": "prettier --write \"src/**/*.{ts,js}\" \"scripts/**/*.js\" \"media/webview/**/*.{js,css,html}\" package.json tsconfig.json \".github/workflows/*.yml\"",
+    "vscode:prepublish": "pnpm build",
+    "watch": "node scripts/build.js --watch",
+    "check:tsc": "tsc --noEmit"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "xmermaid-preview.openPreviewToTheSide",
+        "title": "xMermaid: Open xMermaid to the Side",
+        "icon": {
+          "light": "./media/preview-right-light.svg",
+          "dark": "./media/preview-right-dark.svg"
+        }
+      },
+      {
+        "command": "xmermaid-preview.openPreview",
+        "title": "xMermaid: Open xMermaid",
+        "icon": {
+          "light": "./media/preview-right-light.svg",
+          "dark": "./media/preview-right-dark.svg"
+        }
+      },
+      {
+        "command": "xmermaid-preview.openPreviewInSidePanel",
+        "title": "xMermaid: Open xMermaid in Side Panel",
+        "icon": {
+          "light": "./media/side-panel-preview-light.svg",
+          "dark": "./media/side-panel-preview-dark.svg"
+        }
+      },
+      {
+        "command": "xmermaid-preview.toggleSidePanelPreviewLock",
+        "title": "xMermaid: Toggle Side Panel Preview Lock"
+      },
+      {
+        "command": "xmermaid-preview.lockSidePanelPreview",
+        "title": "xMermaid: Lock Side Panel Preview",
+        "icon": "$(unlock)"
+      },
+      {
+        "command": "xmermaid-preview.unlockSidePanelPreview",
+        "title": "xMermaid: Unlock Side Panel Preview",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "xmermaid-preview.refreshSidePanelPreview",
+        "title": "xMermaid: Refresh Side Panel Preview",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "xmermaid-preview.openSidePanelSourceInEditor",
+        "title": "xMermaid: Open Source File in Editor",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "xmermaid-preview.popOutSidePanelPreviewToEditor",
+        "title": "xMermaid: Open xMermaid in Editor Tab",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "xmermaid-preview.checkForUpdates",
+        "title": "xMermaid: Check for Updates"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "xmermaid-preview.openPreviewToTheSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "resourceExtname == .mmd || editorLangId == mermaid"
+      },
+      {
+        "command": "xmermaid-preview.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "resourceExtname == .mmd || editorLangId == mermaid"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "xmermaid-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .mmd || resourceLangId == mermaid",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "xmermaid-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .mmd || editorLangId == mermaid",
+          "group": "xmermaid-preview"
+        },
+        {
+          "command": "xmermaid-preview.openPreviewToTheSide",
+          "when": "resourceExtname == .mmd || editorLangId == mermaid",
+          "group": "xmermaid-preview"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "xmermaid-preview.openPreviewToTheSide",
+          "when": "resourceExtname == .mmd || editorLangId == mermaid",
+          "group": "navigation"
+        },
+        {
+          "command": "xmermaid-preview.openPreviewInSidePanel",
+          "when": "resourceExtname == .mmd || editorLangId == mermaid",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "xmermaid-preview.lockSidePanelPreview",
+          "when": "view =~ /^xmermaid-preview\\.sidePanelView$/ && !xmermaid-preview.sidePanelLocked",
+          "group": "navigation@1"
+        },
+        {
+          "command": "xmermaid-preview.unlockSidePanelPreview",
+          "when": "view =~ /^xmermaid-preview\\.sidePanelView$/ && xmermaid-preview.sidePanelLocked",
+          "group": "navigation@1"
+        },
+        {
+          "command": "xmermaid-preview.refreshSidePanelPreview",
+          "when": "view =~ /^xmermaid-preview\\.sidePanelView$/ && xmermaid-preview.sidePanelHasSource",
+          "group": "navigation@2"
+        },
+        {
+          "command": "xmermaid-preview.openSidePanelSourceInEditor",
+          "when": "view =~ /^xmermaid-preview\\.sidePanelView$/ && xmermaid-preview.sidePanelHasSource",
+          "group": "navigation@3"
+        },
+        {
+          "command": "xmermaid-preview.popOutSidePanelPreviewToEditor",
+          "when": "view =~ /^xmermaid-preview\\.sidePanelView$/ && xmermaid-preview.sidePanelHasSource",
+          "group": "navigation@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "xmermaid-preview.lockSidePanelPreview",
+          "when": "false"
+        },
+        {
+          "command": "xmermaid-preview.unlockSidePanelPreview",
+          "when": "false"
+        },
+        {
+          "command": "xmermaid-preview.refreshSidePanelPreview",
+          "when": "xmermaid-preview.sidePanelHasSource"
+        },
+        {
+          "command": "xmermaid-preview.openSidePanelSourceInEditor",
+          "when": "xmermaid-preview.sidePanelHasSource"
+        },
+        {
+          "command": "xmermaid-preview.popOutSidePanelPreviewToEditor",
+          "when": "xmermaid-preview.sidePanelHasSource"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "xMermaid",
+      "properties": {
+        "mermaid.vscode.update.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable xMermaid update checks."
+        },
+        "mermaid.vscode.update.autoCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for xMermaid updates after startup at most once every 24 hours."
+        },
+        "mermaid.vscode.scrollZoom": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow mouse wheel zooming over Mermaid diagrams."
+        },
+        "mermaid.vscode.theme": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "neo",
+            "neo-dark",
+            "default",
+            "forest",
+            "base",
+            "dark",
+            "neutral",
+            "null",
+            "redux",
+            "redux-dark",
+            "redux-color",
+            "redux-dark-color"
+          ],
+          "default": "neo",
+          "description": "Mermaid theme used for previews. A diagram's own theme setting takes precedence."
+        },
+        "mermaid.vscode.curveStyle": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "rounded",
+            "basis",
+            "linear",
+            "cardinal",
+            "step",
+            "monotoneX"
+          ],
+          "default": "rounded",
+          "description": "Flowchart edge routing used for previews."
+        },
+        "mermaid.vscode.look": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "default",
+            "classic",
+            "handDrawn"
+          ],
+          "default": "default",
+          "enumDescriptions": [
+            "跟随 Mermaid 主题默认外观",
+            "经典",
+            "手绘"
+          ],
+          "description": "预览图表外观。图表自身的 Mermaid 配置优先。"
+        },
+        "mermaid.vscode.layout": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "auto",
+            "elk",
+            "dagre",
+            "layered"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "自动：流程图使用 Layered，其他图表使用 ELK",
+            "ELK",
+            "Dagre",
+            "Layered（实验）"
+          ],
+          "description": "预览布局算法。图表自身的 Mermaid 配置优先。"
+        },
+        "mermaid.vscode.nodeSpacing": {
+          "type": "integer",
+          "scope": "resource",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 50,
+          "description": "Flowchart spacing between nodes on the same level."
+        },
+        "mermaid.vscode.rankSpacing": {
+          "type": "integer",
+          "scope": "resource",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 50,
+          "description": "Flowchart spacing between levels."
+        },
+        "mermaid.vscode.direction": {
+          "type": "string",
+          "scope": "resource",
+          "enum": [
+            "TB",
+            "BT",
+            "LR",
+            "RL"
+          ],
+          "default": "TB",
+          "description": "Default flowchart direction used by previews."
+        },
+        "mermaid.vscode.fontFamily": {
+          "type": "string",
+          "scope": "resource",
+          "default": "default",
+          "description": "Font family used for Mermaid previews. Use 'default' to keep Mermaid's diagram-specific font."
+        },
+        "mermaid.vscode.fontSize": {
+          "type": "integer",
+          "scope": "resource",
+          "minimum": 8,
+          "maximum": 48,
+          "default": 16,
+          "description": "Font size used for Mermaid previews."
+        }
+      }
+    },
+    "views": {
+      "xmermaid-preview-side-panel": [
+        {
+          "type": "webview",
+          "id": "xmermaid-preview.sidePanelView",
+          "name": "xMermaid",
+          "icon": "media/side-panel-preview.svg"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "xmermaid-preview-side-panel",
+          "title": "xMermaid",
+          "icon": "media/side-panel-preview.svg"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "mermaid",
+        "aliases": [
+          "Mermaid",
+          "mermaid"
+        ],
+        "extensions": [
+          ".mmd"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/fa6-regular": "^1.2.4",
+    "@iconify-json/fa6-solid": "^1.2.4",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/mdi": "^1.2.3",
+    "@panzoom/panzoom": "^4.6.2",
+    "@robinmordasiewicz/icons-aws": "^0.1.0",
+    "@robinmordasiewicz/icons-azure": "^0.1.0",
+    "@robinmordasiewicz/icons-gcp": "^0.1.0",
+    "mermaid": "^12.4.0",
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/node": "^25.6.0",
+    "@types/semver": "^7.8.0",
+    "@types/vscode": "1.82.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5.2.2",
+    "typescript-eslint": "^8"
+  },
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "icon": "media/mermaid-preview.png"
+}
