@@ -302,12 +302,36 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
     }
     this.sidePanelSource = editor.document.uri;
     await this.updateSidePanelContext();
-    this.renderSidePanel(editor.document);
+    if (this.sidePanelSource?.toString() === editor.document.uri.toString()) {
+      this.renderSidePanel(editor.document);
+    }
+  }
+
+  public async onFilesDeleted(files: readonly vscode.Uri[]): Promise<void> {
+    const sourceUri = this.sidePanelSource;
+    if (
+      sourceUri &&
+      files.some(
+        (deletedUri) =>
+          deletedUri.scheme === sourceUri.scheme &&
+          deletedUri.authority === sourceUri.authority &&
+          (deletedUri.path === sourceUri.path ||
+            sourceUri.path.startsWith(
+              `${deletedUri.path.replace(/\/$/, '')}/`,
+            )),
+      )
+    ) {
+      this.sidePanelLocked = false;
+      await this.clearSidePanelSource(sourceUri);
+    }
   }
 
   public async setSidePanelLock(locked: boolean): Promise<void> {
     this.sidePanelLocked = locked;
     await this.updateSidePanelContext();
+    if (!locked) {
+      await this.onActiveEditorChanged(vscode.window.activeTextEditor);
+    }
   }
 
   public toggleSidePanelLock(): Promise<void> {
@@ -319,8 +343,15 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
       return;
     }
     const sourceUri = this.sidePanelSource;
+    const view = this.sidePanel;
     try {
       const document = await vscode.workspace.openTextDocument(sourceUri);
+      if (
+        this.sidePanelSource?.toString() !== sourceUri.toString() ||
+        this.sidePanel !== view
+      ) {
+        return;
+      }
       if (isMermaidDocument(document)) {
         this.renderSidePanel(document);
       } else {
@@ -472,8 +503,8 @@ export default class PreviewProvider implements vscode.WebviewViewProvider {
       return;
     }
     this.sidePanelSource = undefined;
-    await this.updateSidePanelContext();
     void this.sidePanel?.webview.postMessage({ command: 'clearSource' });
+    await this.updateSidePanelContext();
   }
 
   private async handleMessage(

@@ -429,6 +429,7 @@ body[data-theme='dark'] .error-panel > strong {
   #theme-menu,
   #curve-style-menu,
   #scroll-zoom-menu,
+  #more-menu .option-menu,
   #export-menu {
     position: fixed;
     top: 48px;

@@ -52,6 +52,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeTextDocument((event) =>
       previewProvider.updateDocument(event.document),
     ),
+    vscode.workspace.onDidDeleteFiles((event) =>
+      previewProvider.onFilesDeleted(event.files),
+    ),
     vscode.window.onDidChangeActiveTextEditor((editor) =>
       previewProvider.onActiveEditorChanged(editor),
     ),
