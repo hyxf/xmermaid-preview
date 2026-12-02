@@ -78,7 +78,7 @@ jobs:
             --arg minimumSupportedVersion "$MINIMUM_SUPPORTED_VERSION" \
             --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --arg sha256 "$SHA256" \
-            '{schemaVersion: 1, channel: "stable", latestVersion: $version, minimumSupportedVersion: $minimumSupportedVersion, publishedAt: $publishedAt, releaseNotes: ("https://github.com/hyxf/mermaid-preview/releases/tag/v" + $version), download: {url: ("https://github.com/hyxf/mermaid-preview/releases/download/v" + $version + "/mermaid-preview-" + $version + ".vsix"), fileName: ("mermaid-preview-" + $version + ".vsix"), sha256: $sha256}, compatibility: {vscode: ">=1.106.0"}}' \
+            '{schemaVersion: 1, channel: "stable", latestVersion: $version, minimumSupportedVersion: $minimumSupportedVersion, publishedAt: $publishedAt, releaseNotes: ("https://github.com/hyxf/xmermaid-preview/releases/tag/v" + $version), download: {url: ("https://github.com/hyxf/xmermaid-preview/releases/download/v" + $version + "/mermaid-preview-" + $version + ".vsix"), fileName: ("mermaid-preview-" + $version + ".vsix"), sha256: $sha256}, compatibility: {vscode: ">=1.106.0"}}' \
             > pages/update/stable.json
 
       - name: Upload update metadata

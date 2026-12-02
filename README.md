@@ -28,7 +28,7 @@
 
 在命令面板运行 **xMermaid: Check for Updates** 可立即检查稳定版。默认情况下，扩展启动 15 秒后会自动检查，每 24 小时最多一次。可通过 `mermaid.vscode.update.enabled` 关闭更新检查，或通过 `mermaid.vscode.update.autoCheck` 关闭自动检查。发现新版本后可查看发布说明、稍后处理或忽略该版本；低于最低受支持版本时会要求升级。选择 **Upgrade Now** 后，扩展会下载 VSIX、验证 SHA-256，并交由 VS Code 安装。稳定版更新元数据由 GitHub Actions 发布至 GitHub Pages。
 
-发布稳定版时推送 `vX.Y.Z` 标签。Release 工作流生成 VSIX、校验和与更新清单；随后 Pages 工作流将清单部署到 `https://hyxf.github.io/mermaid-preview/update/stable.json`。仓库的 GitHub Pages 发布源需设为 **GitHub Actions**。若需强制旧版本升级，可设置仓库变量 `MERMAID_PREVIEW_MINIMUM_SUPPORTED_VERSION`，默认值为 `0.0.0`。
+发布稳定版时推送 `vX.Y.Z` 标签。Release 工作流生成 VSIX、校验和与更新清单；随后 Pages 工作流将清单部署到 `https://hyxf.github.io/xmermaid-preview/update/stable.json`。仓库的 GitHub Pages 发布源需设为 **GitHub Actions**。若需强制旧版本升级，可设置仓库变量 `MERMAID_PREVIEW_MINIMUM_SUPPORTED_VERSION`，默认值为 `0.0.0`。
 
 编辑器预览按源文件复用，文件修改后自动更新。侧栏预览默认跟随当前活动的 Mermaid 文件；锁定后保持当前文件。侧栏标题栏提供锁定或解锁、刷新、打开源文件以及将预览弹出到编辑器标签页的操作。侧栏源文件被删除后，预览和对应操作会清除。
 

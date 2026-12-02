@@ -7,9 +7,9 @@ import type {
   UpdateRequest,
 } from './types';
 
-const REPOSITORY = 'hyxf/mermaid-preview';
+const REPOSITORY = 'hyxf/xmermaid-preview';
 export const UPDATE_METADATA_URL =
-  'https://hyxf.github.io/mermaid-preview/update/stable.json';
+  'https://hyxf.github.io/xmermaid-preview/update/stable.json';
 const REQUEST_TIMEOUT_MS = 5_000;
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 

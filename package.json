@@ -13,9 +13,9 @@
     "mmd"
   ],
   "bugs": {
-    "url": "https://github.com/hyxf/mermaid-preview/issues"
+    "url": "https://github.com/hyxf/xmermaid-preview/issues"
   },
-  "repository": "https://github.com/hyxf/mermaid-preview",
+  "repository": "https://github.com/hyxf/xmermaid-preview",
   "license": "MIT",
   "contributors": [
     "hyxf"
