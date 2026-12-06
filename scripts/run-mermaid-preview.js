@@ -26,7 +26,11 @@ const run = (command, args, options = {}) =>
 
 try {
   await run('pnpm', ['run', 'build']);
-  await run(codeCli, ['--new-window', `--extensionDevelopmentPath=${root}`]);
+  await run(codeCli, [
+    '--new-window',
+    `--extensionDevelopmentPath=${root}`,
+    resolve(root, 'demo'),
+  ]);
 } catch (error) {
   console.error(
     `[xMermaid] ${error instanceof Error ? error.message : String(error)}`,
