@@ -1,0 +1,47 @@
+sequenceDiagram
+    autonumber
+    actor User as 用户
+    participant Web as Web前端
+    participant Gateway as API网关
+    participant Order as 订单服务
+    participant Stock as 库存服务
+    participant Pay as 支付服务
+    participant MQ as 消息队列
+    participant DB as 订单数据库
+
+    User->>Web: 提交订单
+    Web->>Gateway: POST /api/orders
+    Gateway->>Gateway: Token校验 / 限流
+    Gateway->>Order: createOrder(command)
+    Order->>DB: 查询商品与价格快照
+    DB-->>Order: 商品数据
+    Order->>Stock: reserve(orderNo, items)
+    alt 库存充足
+        Stock-->>Order: 预占成功
+        Order->>DB: 保存待支付订单
+        DB-->>Order: orderId
+        Order-->>Gateway: 订单创建成功
+        Gateway-->>Web: 201 Created
+        Web-->>User: 展示支付页面
+        User->>Web: 确认支付
+        Web->>Gateway: POST /payments
+        Gateway->>Pay: createPayment(orderNo)
+        Pay-->>Web: paymentUrl
+        Web-->>User: 跳转收银台
+        Pay->>Pay: 调用第三方支付渠道
+        Pay-->>Pay: 渠道返回支付结果
+        Pay->>Gateway: 支付结果回调
+        Gateway->>Order: paymentSucceeded(orderNo)
+        Order->>DB: 更新订单为已支付
+        Order->>MQ: 发布 OrderPaid 事件
+        MQ-->>Stock: 扣减已预占库存
+        Stock-->>MQ: 库存处理完成
+        MQ-->>Order: 触发履约流程
+        Order-->>Gateway: 回调处理成功
+        Gateway-->>Pay: ACK
+    else 库存不足
+        Stock-->>Order: 预占失败
+        Order-->>Gateway: 返回库存不足
+        Gateway-->>Web: 409 Conflict
+        Web-->>User: 提示调整购买数量
+    end

@@ -1,0 +1,31 @@
+architecture-beta
+    group client(cloud)[客户端]
+    group platform(cloud)[业务平台]
+    group infra(cloud)[基础设施]
+
+    service web(internet)[Web前端] in client
+    service mobile(internet)[移动端] in client
+
+    service gateway(server)[API网关] in platform
+    service auth(server)[认证服务] in platform
+    service order(server)[订单服务] in platform
+    service catalog(server)[商品服务] in platform
+    service payment(server)[支付服务] in platform
+
+    service mysql(database)[MySQL] in infra
+    service redis(database)[Redis] in infra
+    service mq(server)[消息队列] in infra
+    service objectstore(disk)[对象存储] in infra
+
+    web:R --> L:gateway
+    mobile:R --> L:gateway
+    gateway:B --> T:auth
+    gateway:B --> T:order
+    gateway:B --> T:catalog
+    gateway:B --> T:payment
+    order:B --> T:mysql
+    catalog:B --> T:mysql
+    auth:B --> T:redis
+    order:R --> L:mq
+    payment:B --> T:mq
+    web:B --> T:objectstore

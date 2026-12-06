@@ -1,0 +1,102 @@
+erDiagram
+    USER ||--o{ ADDRESS : owns
+    USER ||--o{ ORDERS : places
+    ORDERS ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : referenced_by
+    CATEGORY ||--o{ PRODUCT : classifies
+    ORDERS ||--o| PAYMENT : paid_by
+    ORDERS ||--o{ SHIPMENT : fulfilled_by
+    SHIPMENT ||--|{ SHIPMENT_ITEM : includes
+    ORDER_ITEM ||--o{ SHIPMENT_ITEM : shipped_as
+    ORDERS ||--o{ REFUND : may_have
+    USER ||--o{ REVIEW : writes
+    PRODUCT ||--o{ REVIEW : receives
+
+    USER {
+      bigint id PK
+      varchar username UK
+      varchar email UK
+      varchar password_hash
+      varchar status
+      datetime created_at
+    }
+    ADDRESS {
+      bigint id PK
+      bigint user_id FK
+      varchar recipient
+      varchar phone
+      varchar region_code
+      varchar detail
+      boolean is_default
+    }
+    CATEGORY {
+      bigint id PK
+      bigint parent_id FK
+      varchar name
+      int sort_order
+    }
+    PRODUCT {
+      bigint id PK
+      bigint category_id FK
+      varchar sku UK
+      varchar name
+      decimal price
+      int stock
+      varchar status
+    }
+    ORDERS {
+      bigint id PK
+      varchar order_no UK
+      bigint user_id FK
+      bigint address_id FK
+      decimal total_amount
+      varchar status
+      datetime created_at
+    }
+    ORDER_ITEM {
+      bigint id PK
+      bigint order_id FK
+      bigint product_id FK
+      int quantity
+      decimal unit_price
+      decimal line_amount
+    }
+    PAYMENT {
+      bigint id PK
+      bigint order_id FK
+      varchar payment_no UK
+      varchar channel
+      decimal amount
+      varchar status
+      datetime paid_at
+    }
+    SHIPMENT {
+      bigint id PK
+      bigint order_id FK
+      varchar tracking_no
+      varchar carrier
+      varchar status
+      datetime shipped_at
+    }
+    SHIPMENT_ITEM {
+      bigint id PK
+      bigint shipment_id FK
+      bigint order_item_id FK
+      int quantity
+    }
+    REFUND {
+      bigint id PK
+      bigint order_id FK
+      varchar refund_no UK
+      decimal amount
+      varchar reason
+      varchar status
+    }
+    REVIEW {
+      bigint id PK
+      bigint user_id FK
+      bigint product_id FK
+      int rating
+      text content
+      datetime created_at
+    }

@@ -1,0 +1,91 @@
+classDiagram
+    direction LR
+    class User {
+      +Long id
+      +String username
+      +String email
+      +UserStatus status
+      +login()
+      +changeProfile()
+    }
+    class Customer {
+      +String level
+      +placeOrder()
+      +requestRefund()
+    }
+    class Admin {
+      +String role
+      +disableUser()
+      +auditRefund()
+    }
+    class Order {
+      +Long id
+      +String orderNo
+      +Money totalAmount
+      +OrderStatus status
+      +calculateTotal()
+      +cancel()
+      +markPaid()
+    }
+    class OrderItem {
+      +Long id
+      +Long productId
+      +Integer quantity
+      +Money unitPrice
+      +subtotal()
+    }
+    class Product {
+      +Long id
+      +String name
+      +Money price
+      +Integer availableStock
+      +changePrice()
+    }
+    class Payment {
+      +Long id
+      +String channelTradeNo
+      +PaymentStatus status
+      +Money amount
+      +confirm()
+      +refund()
+    }
+    class Address {
+      +Long id
+      +String recipient
+      +String phone
+      +String fullAddress
+      +validate()
+    }
+    class OrderService {
+      +createOrder()
+      +cancelOrder()
+      +confirmPayment()
+    }
+    class PaymentGateway {
+      <<interface>>
+      +createPayment()
+      +verifyCallback()
+      +refund()
+    }
+    class AlipayAdapter {
+      +createPayment()
+      +verifyCallback()
+      +refund()
+    }
+    class WechatPayAdapter {
+      +createPayment()
+      +verifyCallback()
+      +refund()
+    }
+
+    User <|-- Customer
+    User <|-- Admin
+    Customer "1" --> "0..*" Order : places
+    Customer "1" --> "0..*" Address : owns
+    Order "1" *-- "1..*" OrderItem : contains
+    OrderItem "*" --> "1" Product : references
+    Order "1" --> "0..1" Payment : paid by
+    OrderService ..> Order
+    OrderService ..> PaymentGateway
+    PaymentGateway <|.. AlipayAdapter
+    PaymentGateway <|.. WechatPayAdapter

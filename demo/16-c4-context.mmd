@@ -1,0 +1,14 @@
+C4Context
+    title 电商平台 - 系统上下文图
+    Person(customer, "顾客", "浏览商品、下单、支付并跟踪物流")
+    Person(operator, "运营人员", "维护商品、处理订单与售后")
+    System(shop, "在线商城", "提供商品交易、订单履约和售后服务")
+    System_Ext(payment, "第三方支付平台", "处理支付、退款和支付通知")
+    System_Ext(logistics, "物流平台", "提供运单创建和物流轨迹")
+    System_Ext(identity, "统一身份服务", "提供企业或第三方身份认证")
+    Rel(customer, shop, "浏览、购买、查询订单")
+    Rel(operator, shop, "运营管理")
+    Rel(shop, payment, "创建支付 / 退款请求")
+    Rel(payment, shop, "异步支付结果通知")
+    Rel(shop, logistics, "创建运单 / 查询轨迹")
+    Rel(shop, identity, "身份认证")

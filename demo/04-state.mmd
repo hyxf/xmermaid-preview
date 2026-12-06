@@ -1,0 +1,34 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Draft: 创建订单
+    Draft --> PendingPayment: 提交订单
+    Draft --> Cancelled: 用户放弃
+    PendingPayment --> Paying: 发起支付
+    Paying --> Paid: 支付成功回调
+    Paying --> PendingPayment: 支付失败可重试
+    PendingPayment --> Closed: 超时未支付
+    Closed --> [*]
+    Cancelled --> [*]
+    Paid --> Allocating: 创建履约任务
+    Allocating --> PartiallyShipped: 部分发货
+    Allocating --> Shipped: 全部发货
+    PartiallyShipped --> Shipped: 剩余商品发货
+    Shipped --> Delivered: 用户签收
+    Delivered --> Completed: 确认收货 / 自动完成
+    Completed --> [*]
+
+    state "售后处理中" as AfterSales {
+        [*] --> Requested
+        Requested --> Reviewing
+        Reviewing --> Rejected: 审核不通过
+        Reviewing --> ReturnRequired: 需要退货
+        Reviewing --> RefundProcessing: 仅退款
+        ReturnRequired --> ReturnInTransit
+        ReturnInTransit --> ReturnReceived
+        ReturnReceived --> RefundProcessing
+        RefundProcessing --> Refunded
+        Rejected --> [*]
+        Refunded --> [*]
+    }
+    Completed --> AfterSales: 申请售后
+    AfterSales --> Completed: 售后关闭且订单保留

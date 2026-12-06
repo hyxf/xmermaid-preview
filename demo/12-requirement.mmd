@@ -1,0 +1,48 @@
+requirementDiagram
+requirement auth {
+id: REQ-AUTH-001
+text: 验证用户身份并保护受限资源
+risk: high
+verifymethod: test
+}
+
+functionalRequirement create_order {
+id: REQ-ORDER-010
+text: 登录用户可以创建含商品项的订单
+risk: medium
+verifymethod: demonstration
+}
+
+performanceRequirement query_latency {
+id: REQ-PERF-002
+text: 订单查询 P95 响应时间小于 300ms
+risk: medium
+verifymethod: analysis
+}
+
+interfaceRequirement payment_callback {
+id: REQ-PAY-004
+text: 支付回调验签并支持幂等处理
+risk: high
+verifymethod: test
+}
+
+element auth_service {
+type: service
+docref: src/auth/AuthService
+}
+
+element order_api {
+type: component
+docref: src/order/OrderController
+}
+
+element payment_adapter {
+type: component
+docref: src/payment/PaymentCallbackHandler
+}
+
+auth_service - satisfies -> auth
+order_api - satisfies -> create_order
+order_api - satisfies -> query_latency
+payment_adapter - satisfies -> payment_callback

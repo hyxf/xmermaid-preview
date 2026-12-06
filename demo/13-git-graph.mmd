@@ -1,0 +1,28 @@
+gitGraph
+    commit id: "init"
+    commit id: "基础工程"
+    branch develop
+    checkout develop
+    commit id: "用户模块"
+    commit id: "商品模块"
+    branch feature/order
+    checkout feature/order
+    commit id: "订单模型"
+    commit id: "下单接口"
+    checkout develop
+    merge feature/order id: "合并订单功能"
+    branch release/2.0
+    checkout release/2.0
+    commit id: "版本冻结"
+    commit id: "修复回归问题"
+    checkout main
+    merge release/2.0 id: "发布 v2.0" tag: "v2.0.0"
+    checkout develop
+    commit id: "开始下一迭代"
+    branch hotfix/payment
+    checkout hotfix/payment
+    commit id: "修复支付回调幂等"
+    checkout main
+    merge hotfix/payment id: "紧急修复" tag: "v2.0.1"
+    checkout develop
+    merge hotfix/payment id: "回合并修复"

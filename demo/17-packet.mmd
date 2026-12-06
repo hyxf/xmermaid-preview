@@ -1,0 +1,12 @@
+packet-beta
+    title 支付回调消息数据包结构（示意）
+    0-7: "Version"
+    8-15: "Message Type"
+    16-31: "Header Length"
+    32-63: "Timestamp"
+    64-127: "Merchant ID"
+    128-255: "Order Number"
+    256-319: "Amount (minor unit)"
+    320-351: "Currency"
+    352-383: "Nonce"
+    384-639: "Signature"

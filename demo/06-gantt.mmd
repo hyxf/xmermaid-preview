@@ -1,0 +1,27 @@
+gantt
+    title 电商平台 V2.0 研发交付计划
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+
+    section 需求与设计
+    需求澄清与范围冻结       :done, req1, 2026-12-01, 4d
+    技术方案与接口评审       :done, req2, after req1, 3d
+    UI与交互稿确认           :active, ui, 2026-12-07, 4d
+
+    section 后端研发
+    用户与权限模块           :be1, 2026-12-08, 6d
+    商品与库存模块           :be2, after be1, 8d
+    订单与支付模块           :crit, be3, 2026-12-18, 10d
+    消息与异步任务           :be4, 2026-12-22, 6d
+
+    section 前端研发
+    公共布局与组件           :fe1, 2026-12-11, 5d
+    商品浏览与购物车         :fe2, after fe1, 7d
+    下单与支付页面           :crit, fe3, 2026-12-23, 7d
+    订单中心与售后           :fe4, 2026-12-30, 6d
+
+    section 测试与发布
+    单元与集成测试           :test1, 2027-01-04, 5d
+    全链路回归测试           :crit, test2, after test1, 5d
+    灰度发布                 :deploy, 2027-01-14, 2d
+    正式发布                 :milestone, 2027-01-18, 0d
