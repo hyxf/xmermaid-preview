@@ -1,28 +1,28 @@
 requirementDiagram
 requirement auth {
-id: REQ-AUTH-001
-text: 验证用户身份并保护受限资源
+id: "REQ-AUTH-001"
+text: "验证用户身份并保护受限资源"
 risk: high
 verifymethod: test
 }
 
 functionalRequirement create_order {
-id: REQ-ORDER-010
-text: 登录用户可以创建含商品项的订单
+id: "REQ-ORDER-010"
+text: "登录用户可以创建含商品项的订单"
 risk: medium
 verifymethod: demonstration
 }
 
 performanceRequirement query_latency {
-id: REQ-PERF-002
-text: 订单查询 P95 响应时间小于 300ms
+id: "REQ-PERF-002"
+text: "订单查询 P95 响应时间小于 300ms"
 risk: medium
 verifymethod: analysis
 }
 
 interfaceRequirement payment_callback {
-id: REQ-PAY-004
-text: 支付回调验签并支持幂等处理
+id: "REQ-PAY-004"
+text: "支付回调验签并支持幂等处理"
 risk: high
 verifymethod: test
 }
